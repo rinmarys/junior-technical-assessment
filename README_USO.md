@@ -50,8 +50,8 @@ DATABASE_URL="postgresql://postgres:postgres@localhost:5433/postgres"
 
 Aguarde alguns segundos para o banco iniciar completamente e execute os comandos para gerar o cliente do ORM e sincronizar o schema:
  ```bash
-    npx prisma generate
     npx prisma db push
+    npx prisma generate
 ```
 
 ### 6. Execute a Aplicação
@@ -73,3 +73,57 @@ O banco de dados PostgreSQL é executado dentro de um container Docker. As confi
 -   **Usuário:** `postgres`
 -   **Senha:** `postgres`
 -   **Nome do Banco:** `postgres`
+
+---
+
+## 📖 Como Usar o Sistema
+
+Após acessar a aplicação em `http://localhost:3000`, siga este fluxo sugerido para testar todas as funcionalidades:
+
+### 1. Gestão de Categorias
+- Vá até a aba **Categorias**.
+- Clique em **"Nova Categoria"** para cadastrar categorias como "Eletrônicos" ou "Limpeza".
+- Você pode editar os nomes ou excluir categorias (desde que não existam produtos vinculados a elas).
+
+### 2. Cadastro de Produtos
+- Acesse a aba **Produtos**.
+- Clique em **"Novo Produto"** e preencha o SKU, Nome, Marca e selecione a Categoria criada anteriormente.
+- Defina um **Estoque Mínimo**. Isso ativará os alertas visuais quando o saldo estiver baixo.
+
+### 3. Movimentações de Estoque (Entradas e Saídas)
+- Vá para a aba **Movimentações**.
+- Registre uma **Entrada** para abastecer o saldo inicial de um produto.
+- Registre uma **Saída** para simular uma venda ou consumo.
+- *Nota:* O sistema impedirá saídas que resultem em saldo negativo, garantindo a integridade do seu estoque físico.
+
+### 4. Monitoramento e Filtros Avançados
+
+O sistema foi projetado para oferecer controle total sobre os dados através de filtros inteligentes em todas as telas principais:
+
+#### 📁 Gestão de Categorias
+
+* **Busca por Nome:** Localiza rapidamente categorias específicas pelo nome.
+* **Ordenação Cronológica:** Permite visualizar a ordem de criação das categorias para melhor organização do catálogo.
+  
+#### 📦 Gestão de Produtos
+
+* **Busca Global:** Busca em tempo real por **Nome**, **SKU** ou **Marca**.
+* **Filtro por Categoria:** Seletor dinâmico que filtra produtos vinculados a uma categoria específica.
+* **Estado do Estoque:** Filtra apenas itens com saldo **menor ou igual** ao estoque mínimo.
+* **Ordenação:** Organiza a lista pelos cadastros **Mais recentes** ou **Mais antigos**.
+
+#### 🔄 Histórico de Movimentações
+
+* **Busca por Produto:** Filtra o histórico de entradas e saídas digitando o nome ou SKU do produto.
+* **Filtro por Tipo:** Permite visualizar apenas **Entradas** ou apenas **Saídas**.
+* **Histórico Recente:** Ordenação automática que coloca as movimentações mais recentes no topo para auditoria rápida.
+
+#### 📊 Estado de Estoque
+
+* **Busca Global:** Busca em tempo real por **Nome** ou **SKU**.
+* **Saldo Atual:** O sistema calcula o saldo em tempo real somando entradas e subtraindo saídas, exibindo o status de cada item diretamente na tabela para evitar consultas manuais.
+* **Filtro de Status de Estoque:** Permite focar na saúde do inventário através de estados pré-definidos:
+* **Todos os Status:**
+* **✅ Estoque OK:** Exibe apenas produtos com saldo confortável (acima do estoque mínimo).
+* **⚠️ Nível Crítico:** Filtra itens que atingiram ou estão abaixo do estoque mínimo (alerta de reposição).
+* **🚫 Esgotado:** Localiza rapidamente produtos com saldo zero no sistema.

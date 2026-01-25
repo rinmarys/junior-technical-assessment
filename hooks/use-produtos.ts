@@ -11,7 +11,7 @@ export const createProdutoSchema = z.object({
 });
 
 export const updateProdutoSchema = z.object({
-  id: z.string(),
+  id: z.string().optional(),
   nome: z.string().min(1, "Nome é obrigatório").optional(),
   sku: z.string().min(1, "SKU é obrigatório").optional(),
   categoria_id: z.string().optional(),
@@ -41,11 +41,20 @@ export type CreateProdutoPayload = z.infer<typeof createProdutoSchema>;
 export type UpdateProdutoPayload = z.infer<typeof updateProdutoSchema>;
 
 // API Functions
-const fetchProdutos = async (): Promise<Produto[]> => {
-  const response = await fetch("/api/produtos");
-  if (!response.ok) {
-    throw new Error("Failed to fetch products");
-  }
+const fetchProdutos = async (filters?: {
+  search?: string,
+  filterEstoque?: string,
+  categoriaId?: string,
+  ordem?: string
+}): Promise<Produto[]> => {
+  const params = new URLSearchParams();
+  if (filters?.search) params.append("search", filters.search);
+  if (filters?.filterEstoque && filters.filterEstoque !== "todos") params.append("filterEstoque", filters.filterEstoque);
+  if (filters?.categoriaId && filters.categoriaId !== "all") params.append("categoriaId", filters.categoriaId);
+  if (filters?.ordem) params.append("ordem", filters.ordem);
+
+  const response = await fetch(`/api/produtos?${params.toString()}`);
+  if (!response.ok) throw new Error("Failed to fetch products");
   return response.json();
 };
 
@@ -95,17 +104,23 @@ const deleteProduto = async (id: string): Promise<void> => {
   const response = await fetch(`/api/produtos/${id}`, {
     method: "DELETE",
   });
+
   if (!response.ok) {
     const errorData = await response.json();
-    throw new Error(errorData.message || "Failed to delete product");
+    throw new Error(errorData.error || "Failed to delete product");
   }
 };
 
 // React Query Hooks
-export const useProdutos = () => {
+export const useProdutos = (filters?: {
+  search?: string,
+  filterEstoque?: string,
+  categoriaId?: string,
+  ordem?: string
+}) => {
   return useQuery<Produto[], Error>({
-    queryKey: ["produtos"],
-    queryFn: fetchProdutos,
+    queryKey: ["produtos", filters?.search, filters?.filterEstoque, filters?.categoriaId, filters?.ordem],
+    queryFn: () => fetchProdutos(filters),
   });
 };
 

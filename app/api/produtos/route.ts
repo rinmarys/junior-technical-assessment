@@ -1,8 +1,31 @@
 import { NextResponse } from 'next/server';
 import * as service from '@/services/produtos.service';
 
-export async function GET() {
-  return NextResponse.json({ error: 'erro desconhecido' }, { status: 500 });
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const filters = {
+    search: searchParams.get("search") || undefined,
+    filterEstoque: searchParams.get("filterEstoque") || undefined,
+    categoriaId: searchParams.get("categoriaId") || undefined,
+    ordem: (searchParams.get("ordem") as 'asc' | 'desc') || undefined,
+  };
+
+  const produtos = await service.getAllProdutos(filters);
+
+  try {
+    const produtosSerialized = JSON.parse(
+      JSON.stringify(produtos, (key, value) =>
+        typeof value === 'bigint' ? value.toString() : value
+      )
+    )
+    return NextResponse.json(produtosSerialized)
+  } catch (error) {
+    console.error('Erro ao listar produtos:', error)
+    return NextResponse.json(
+      { error: 'Falha ao buscar produtos' },
+      { status: 500 }
+    )
+  }
 }
 
 export async function POST(request: Request) {

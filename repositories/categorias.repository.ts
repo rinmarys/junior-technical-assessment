@@ -1,8 +1,16 @@
-import prisma from '@/lib/db';
-import { categorias } from '@/generated/prisma/client';
 
-export const findAll = async (): Promise<categorias[]> => {
-  return prisma.categorias.findMany();
+import { categorias } from '@/generated/prisma/client';
+import prisma from '@/lib/db';
+
+export const findAll = async (filters?: { search?: string, ordem?: 'asc' | 'desc' }): Promise<categorias[]> => {
+  return prisma.categorias.findMany({
+    where: {
+      nome: filters?.search ? { contains: filters.search, mode: 'insensitive' } : undefined,
+    },
+    orderBy: {
+      criado_em: filters?.ordem || 'desc',
+    },
+  });
 };
 
 export const findById = async (id: bigint): Promise<categorias | null> => {
